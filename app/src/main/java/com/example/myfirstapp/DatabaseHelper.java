@@ -82,26 +82,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result > 0;
     }
 
+    // SEARCH - поиск задач по названию
     public List<Task> searchTasks(String query) {
         List<Task> tasks = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
+        try {
+            SQLiteDatabase db = this.getReadableDatabase();
+            String selection = COLUMN_TITLE + " LIKE ?";
+            String[] selectionArgs = {"%" + query + "%"};
+            Cursor cursor = db.query(TABLE_TASKS, null, selection, selectionArgs, null, null, COLUMN_TITLE + " ASC");
 
-        String selection = COLUMN_TITLE + " LIKE ?";
-        String[] selectionArgs = new String[]{"%" + query + "%"};
-
-        Cursor cursor = db.query(TABLE_TASKS, null, selection, selectionArgs, null, null, null);
-
-        if (cursor.moveToFirst()) {
-            do {
-                Task task = new Task();
-                task.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID)));
-                task.setTitle(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TITLE)));
-                task.setDescription(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_DESC)));
-                tasks.add(task);
-            } while (cursor.moveToNext());
+            if (cursor.moveToFirst()) {
+                do {
+                    Task task = new Task();
+                    task.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID)));
+                    task.setTitle(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TITLE)));
+                    task.setDescription(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_DESC)));
+                    tasks.add(task);
+                } while (cursor.moveToNext());
+            }
+            cursor.close();
+            db.close();
+        } catch (Exception e) {
+            android.util.Log.e("DatabaseHelper", "Search error: " + e.getMessage());
         }
-        cursor.close();
-        db.close();
         return tasks;
     }
 
