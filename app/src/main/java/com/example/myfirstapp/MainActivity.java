@@ -33,14 +33,18 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // НАВИГАЦИЯ lvScreens
+        // ========== НАВИГАЦИЯ lvScreens ==========
         @SuppressLint({"MissingInflatedId", "LocalSuppress"})
         ListView lvScreens = findViewById(R.id.lvScreens);
+
+        // Массив пунктов меню (С КАТАЛОГОМ КАРТИНОК)
         String[] screens = {
                 "Открыть профиль",
                 "Открыть экран с расчётом",
-                "Открыть экран настроек"
+                "Открыть экран настроек",
+                "Каталог картинок"  // 4-й пункт (позиция 3)
         };
+
         ArrayAdapter<String> navAdapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_list_item_1, screens);
         lvScreens.setAdapter(navAdapter);
@@ -48,17 +52,24 @@ public class MainActivity extends AppCompatActivity {
         lvScreens.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                Intent intent;
                 if (position == 0) {
-                    startActivity(new Intent(MainActivity.this, ProfileActivity.class));
+                    intent = new Intent(MainActivity.this, ProfileActivity.class);
                 } else if (position == 1) {
-                    startActivity(new Intent(MainActivity.this, CalcActivity.class));
+                    intent = new Intent(MainActivity.this, CalcActivity.class);
                 } else if (position == 2) {
-                    startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+                    intent = new Intent(MainActivity.this, SettingsActivity.class);
+                } else if (position == 3) {  // НОВЫЙ ПУНКТ - Каталог картинок
+                    intent = new Intent(MainActivity.this, GalleryActivity.class);
+                } else {
+                    return;
                 }
+                startActivity(intent);
+                overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
             }
         });
 
-        // ИНИЦИАЛИЗАЦИЯ SQLite
+        // ========== ИНИЦИАЛИЗАЦИЯ SQLite ==========
         dbHelper = new DatabaseHelper(this);
         listViewTasks = findViewById(R.id.listViewTasks);
 
@@ -72,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
         // 2. Кнопка "Обновить список"
         findViewById(R.id.btnRefresh).setOnClickListener(v -> refreshTasksList());
 
-        //3. НОВЫЙ ПОИСК
+        // 3. НОВЫЙ ПОИСК
         EditText etSearch = findViewById(R.id.etSearch);
         findViewById(R.id.btnSearch).setOnClickListener(v -> {
             String query = etSearch.getText().toString().trim();
@@ -128,7 +139,7 @@ public class MainActivity extends AppCompatActivity {
         refreshTasksList();
     }
 
-    // Метод добавления задачи (с ошибками)
+    // Метод добавления задачи
     private void addTask() {
         try {
             EditText etTitle = findViewById(R.id.etTitle);
@@ -174,17 +185,15 @@ public class MainActivity extends AppCompatActivity {
             listViewTasks.setAdapter(tasksAdapter);
             tasksAdapter.notifyDataSetChanged();
 
-            // ===== АНИМАЦИЯ ПОЯВЛЕНИЯ =====
+            // Анимация появления
             android.view.animation.Animation fadeIn = new android.view.animation.AlphaAnimation(0, 1);
             fadeIn.setDuration(500);
             listViewTasks.startAnimation(fadeIn);
-            // ===== КОНЕЦ АНИМАЦИИ =====
 
-            // ===== ОБНОВЛЕНИЕ СТАТИСТИКИ =====
+            // Обновление статистики
             if (tvStats != null) {
                 tvStats.setText("📊 Всего задач: " + tasks.size());
             }
-            // ===== КОНЕЦ СТАТИСТИКИ =====
 
             Toast.makeText(this, "📊 Всего задач: " + tasks.size(), Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
